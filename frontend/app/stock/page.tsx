@@ -53,6 +53,7 @@ function Inner() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [balOffset, setBalOffset] = useState(0);
+  const [tab, setTab] = useState<"receipts" | "issues" | "balances">("receipts");
 
   const locName = useCallback(
     (id: number) => locations.find((l) => l.id === id)?.name ?? (id > 0 ? String(id) : ""),
@@ -173,6 +174,13 @@ function Inner() {
           <button type="button" className="btn" disabled={busy} onClick={() => exp("ods")}>ODS</button>
         </div>
       </div>
+      <div className="tabs">
+        {(["receipts", "issues", "balances"] as const).map((k) => (
+          <button key={k} className={`tab${tab === k ? " tab-active" : ""}`} onClick={() => setTab(k)}>
+            {t(`stock.${k}`)}
+          </button>
+        ))}
+      </div>
       {report && (
         <>
           {(report.warnings ?? []).length > 0 && (
@@ -185,9 +193,13 @@ function Inner() {
               </ul>
             </div>
           )}
-          <FlowTable title={t("stock.receipts")} rows={report.receipts ?? []} locName={locName} reason={reason} t={t} />
-          <FlowTable title={t("stock.issues")} rows={report.issues ?? []} locName={locName} reason={reason} t={t} />
-          {(() => {
+          {tab === "receipts" && (
+            <FlowTable title={t("stock.receipts")} rows={report.receipts ?? []} locName={locName} reason={reason} t={t} />
+          )}
+          {tab === "issues" && (
+            <FlowTable title={t("stock.issues")} rows={report.issues ?? []} locName={locName} reason={reason} t={t} />
+          )}
+          {tab === "balances" && (() => {
             const bals = report.balances ?? [];
             const pageCount = Math.max(1, Math.ceil(bals.length / PAGE_SIZE));
             const page = Math.min(Math.floor(balOffset / PAGE_SIZE), pageCount - 1);
