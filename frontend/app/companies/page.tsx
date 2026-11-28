@@ -1,8 +1,11 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { RequireAuth } from "../../components/RequireAuth";
 import { CrudPage, CrudConfig } from "../../components/CrudPage";
-import { setActiveCompany } from "../../lib/api";
+import { useAuth } from "../../components/AuthProvider";
+import { useI18n } from "../../components/I18nProvider";
+import { api, setActiveCompany, downloadFile } from "../../lib/api";
 
 const config: CrudConfig = {
   endpoint: "/v1/companies",
@@ -75,11 +78,70 @@ const config: CrudConfig = {
       }
     },
   },
+  superadminAction: {
+    labelKey: "companies.archive",
+    onClick: (rec) => {
+      const id = Number(rec.id);
+      if (id > 0) {
+        void downloadFile(`/v1/companies/${id}/archive`, `firma-${rec.eik || id}.zip`);
+      }
+    },
+  },
 };
+
+function ImportArchive() {
+  const { isSuperAdmin } = useAuth();
+  const { t } = useI18n();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  if (!isSuperAdmin) return null;
+
+  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setBusy(true);
+    setMsg("");
+    try {
+      const b64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const s = String(reader.result ?? "");
+          const comma = s.indexOf(",");
+          resolve(comma >= 0 ? s.slice(comma + 1) : s);
+        };
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+      await api.post("/v1/companies/import-archive", { content_base64: b64 });
+      setMsg(t("companies.import_ok"));
+      setTimeout(() => window.location.reload(), 900);
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="card card-pad" style={{ marginBottom: 12 }}>
+      <div className="form-actions">
+        <button type="button" className="btn" disabled={busy} onClick={() => inputRef.current?.click()}>
+          {busy ? t("companies.importing") : t("companies.import")}
+        </button>
+        <input ref={inputRef} type="file" accept=".zip,application/zip" hidden onChange={onFile} />
+        {msg && <span className="muted">{msg}</span>}
+      </div>
+    </div>
+  );
+}
 
 export default function CompaniesPage() {
   return (
     <RequireAuth>
+      <ImportArchive />
       <CrudPage config={config} />
     </RequireAuth>
   );

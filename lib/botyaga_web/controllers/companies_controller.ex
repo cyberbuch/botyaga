@@ -35,6 +35,70 @@ defmodule BotyagaWeb.CompaniesController do
     end
   end
 
+  def archive(conn, %{"id" => id}) do
+    user = conn.assigns.current_user
+
+    cond do
+      user.is_super_admin != 1 ->
+        Respond.error(conn, {403, "архивът на фирма е за супер администратор"})
+
+      true ->
+        case Integer.parse(id) do
+          {cid, _} ->
+            case Botyaga.Companies.Archive.build(cid) do
+              {:ok, r} ->
+                conn
+                |> put_resp_header("content-type", "application/zip")
+                |> put_resp_header(
+                  "content-disposition",
+                  ~s(attachment; filename="#{r.filename}")
+                )
+                |> send_resp(200, r.zip)
+
+              {:error, {status, detail}} ->
+                Respond.error(conn, {status, detail})
+            end
+
+          :error ->
+            Respond.error(conn, {404, "фирмата не е намерена"})
+        end
+    end
+  end
+
+  def import_archive(conn, params) do
+    user = conn.assigns.current_user
+
+    if user.is_super_admin != 1 do
+      Respond.error(conn, {403, "импортът на архив е за супер администратор"})
+    else
+      b64 = (params["content_base64"] || "") |> String.replace(~r/\s/, "")
+
+      case Base.decode64(b64) do
+        {:ok, zip} ->
+          opts = %{"name" => params["name"], "eik" => params["eik"]}
+
+          case Botyaga.Companies.ArchiveImport.import(zip, user, opts) do
+            {:ok, r} ->
+              Respond.ok(
+                conn,
+                %{
+                  company: Render.company(r.company),
+                  counts: r.counts,
+                  attachments: r.attachments
+                },
+                201
+              )
+
+            {:error, {status, detail}} ->
+              Respond.error(conn, {status, detail})
+          end
+
+        :error ->
+          Respond.error(conn, {422, "невалиден архив (base64)"})
+      end
+    end
+  end
+
   def update(conn, %{"id" => id} = params) do
     case Companies.update(id, params, conn.assigns.current_user) do
       {:ok, company} -> company |> Render.company() |> then(&Respond.ok(conn, &1))

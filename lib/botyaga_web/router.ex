@@ -48,7 +48,9 @@ defmodule BotyagaWeb.Router do
 
     get "/companies", CompaniesController, :index
     post "/companies", CompaniesController, :create
+    post "/companies/import-archive", CompaniesController, :import_archive
     get "/companies/:id/settings", CompaniesController, :settings
+    get "/companies/:id/archive", CompaniesController, :archive
     get "/companies/:id", CompaniesController, :show
     patch "/companies/:id", CompaniesController, :update
     delete "/companies/:id", CompaniesController, :delete

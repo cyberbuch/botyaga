@@ -74,6 +74,10 @@ export const bgA = {
   "active.label": "Активна фирма",
   "active.none": "Няма активна фирма",
   "companies.activate": "Активирай",
+  "companies.archive": "Архив (експорт)",
+  "companies.import": "Импорт на архив",
+  "companies.importing": "Импортиране…",
+  "companies.import_ok": "Архивът е импортиран като нова фирма.",
   // вход
   "login.title": "Вход",
   "login.username": "Потребител",
