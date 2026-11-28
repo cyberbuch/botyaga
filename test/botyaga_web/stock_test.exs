@@ -227,4 +227,77 @@ defmodule BotyagaWeb.StockTest do
     body = json_response(conn, 200)
     assert Enum.any?(body["warnings"], &String.contains?(&1, "липсват"))
   end
+
+  defp credit_note(conn, dir, cp, goods, qty, price, date, number, orig_id) do
+    net = :erlang.float_to_binary(qty * price, decimals: 2)
+    vat = :erlang.float_to_binary(qty * price * 0.2, decimals: 2)
+    total = :erlang.float_to_binary(qty * price * 1.2, decimals: 2)
+
+    inv =
+      json_response(
+        post(conn, "/v1/invoices", %{
+          "direction" => dir,
+          "document_type" => "03",
+          "number" => number,
+          "issue_date" => date,
+          "counterpart_id" => cp["id"],
+          "original_invoice_id" => orig_id,
+          "lines" => [
+            %{
+              "product_id" => goods["id"],
+              "description" => "Кредитно",
+              "quantity" => "#{qty}",
+              "unit_price" => :erlang.float_to_binary(price, decimals: 2),
+              "vat_rate" => "20",
+              "net_amount" => net,
+              "vat_amount" => vat,
+              "total_amount" => total
+            }
+          ]
+        }),
+        201
+      )
+
+    post(conn, "/v1/invoices/#{inv["id"]}/post", %{})
+    inv
+  end
+
+  test "кредитно известие при покупка намалява склада", %{conn: conn, cp: cp, goods: goods} do
+    buy = purchase(conn, cp, goods, 10, 100.0, "2026-01-01", "P-1")
+    assert product(conn, goods)["stock_quantity"] == "10.0000"
+
+    credit_note(conn, "in", cp, goods, 2, 100.0, "2026-01-02", "CN-1", buy["id"])
+    assert product(conn, goods)["stock_quantity"] == "8.0000"
+  end
+
+  test "кредитно известие при продажба връща стока в склада", %{
+    conn: conn,
+    cp: cp,
+    customer: customer,
+    goods: goods
+  } do
+    purchase(conn, cp, goods, 10, 100.0, "2026-01-01", "P-1")
+    sold = sale(conn, customer, goods, 4, "2026-01-02")
+    assert product(conn, goods)["stock_quantity"] == "6.0000"
+
+    credit_note(conn, "out", customer, goods, 2, 300.0, "2026-01-03", "CN-S", sold["id"])
+    assert product(conn, goods)["stock_quantity"] == "8.0000"
+  end
+
+  test "отрицателно количество при покупка намалява склада", %{conn: conn, cp: cp, goods: goods} do
+    purchase(conn, cp, goods, 10, 100.0, "2026-01-01", "P-1")
+    purchase(conn, cp, goods, -3, 100.0, "2026-01-02", "P-NEG")
+    assert product(conn, goods)["stock_quantity"] == "7.0000"
+  end
+
+  test "отрицателно количество при продажба увеличава склада", %{
+    conn: conn,
+    cp: cp,
+    customer: customer,
+    goods: goods
+  } do
+    purchase(conn, cp, goods, 10, 100.0, "2026-01-01", "P-1")
+    sale(conn, customer, goods, -2, "2026-01-02")
+    assert product(conn, goods)["stock_quantity"] == "12.0000"
+  end
 end

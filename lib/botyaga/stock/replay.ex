@@ -95,8 +95,13 @@ defmodule Botyaga.Stock.Replay do
             {Map.put(states, pid, st), warnings, sales, flows, made, spent, order_cost}
 
           :in ->
-            value = Dec.mul(it.mv.qty, it.mv.unit)
-            st = receive(st, it.mv.qty, it.mv.unit, it.mv.loc, it.date, it.mv.inv, it.mv.line)
+            unit =
+              if Map.get(it.mv, :basis) == :wac and st.qty > 0,
+                do: Dec.div(st.val, st.qty) || it.mv.unit,
+                else: it.mv.unit
+
+            value = Dec.mul(it.mv.qty, unit)
+            st = receive(st, it.mv.qty, unit, it.mv.loc, it.date, it.mv.inv, it.mv.line)
 
             flows =
               flows ++
@@ -106,7 +111,7 @@ defmodule Botyaga.Stock.Replay do
                     it.date,
                     it.mv.doc,
                     "in",
-                    "purchase",
+                    Map.get(it.mv, :reason, "purchase"),
                     pid,
                     it.mv.loc,
                     it.mv.qty,

@@ -17,6 +17,12 @@ defmodule Botyaga.Stock.Replay.Load do
 
   alias Botyaga.Stock.Replay
 
+  # Стокови документи: фактури (01/11) и дебитни (02/12) движат склада в посоката
+  # на документа; кредитните (03/13/23) обръщат посоката. Отрицателно количество
+  # обръща ефекта на реда. Ефект = посока × тип × знак на количеството.
+  @stock_docs ["01", "11", "02", "12", "03", "13", "23"]
+  @credit_docs ["03", "13", "23"]
+
   def load_products(company_id) do
     Repo.all(from(p in Catalog.Product, where: p.company_id == ^company_id))
     |> Map.new(fn p ->
@@ -89,45 +95,58 @@ defmodule Botyaga.Stock.Replay.Load do
           on: l.invoice_id == i.id,
           where:
             i.company_id == ^company_id and i.status == "posted" and
-              i.document_type in ["01", "11"],
+              i.document_type in @stock_docs,
           order_by: [asc: i.id, asc: l.id],
           select:
-            {i.id, i.direction, i.issue_date, i.number, i.location_id, l.id, l.product_id,
-             l.quantity, l.net_amount}
+            {i.id, i.direction, i.document_type, i.issue_date, i.number, i.location_id, l.id,
+             l.product_id, l.quantity, l.net_amount}
         )
       )
 
     Enum.reduce(Enum.with_index(rows), {items, dates}, fn {r, i}, acc ->
-      {inv, dir, date, doc, loc, line, pid, quantity, net} = r
+      {inv, dir, dtype, date, doc, loc, line, pid, quantity, net} = r
 
       if keep?(products, pid) do
         q = Dec.or0(quantity)
 
-        if q > 0 do
+        # Кредитните известия се пишат с минус (заради ДДС); знакът на количеството
+        # носи обръщането. Нормализираме ги до минус, без допълнителен знак по тип.
+        q = if dtype in @credit_docs, do: -abs(q), else: q
+        eff = if dir == "in", do: q, else: -q
+
+        if eff != 0 do
           seq = inv * 1000 + i
+          aq = abs(eff)
 
-          if dir == "in" do
-            unit = Replay.unit_of(Dec.or0(net), q)
+          if eff > 0 do
+            return? = dir == "out"
+            unit = Replay.unit_of(abs(Dec.or0(net)), aq)
 
-            push(acc, date, 1, seq, %{
+            mv = %{
               type: :in,
               product: pid,
-              qty: q,
+              qty: aq,
               unit: unit,
               loc: loc,
               inv: inv,
               line: line,
-              doc: doc
-            })
+              doc: doc,
+              reason: if(return?, do: "return", else: "purchase")
+            }
+
+            mv = if return?, do: Map.put(mv, :basis, :wac), else: mv
+            push(acc, date, 1, seq, mv)
           else
+            sale? = dir == "out"
+
             push(acc, date, 6, seq, %{
               type: :out,
               product: pid,
-              qty: q,
+              qty: aq,
               loc: loc,
               doc: doc,
-              reason: "sale",
-              sale: true,
+              reason: if(sale?, do: "sale", else: "return"),
+              sale: sale?,
               bucket: inv
             })
           end
