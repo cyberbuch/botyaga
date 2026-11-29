@@ -105,6 +105,8 @@ export const enA = {
   "companies.name": "Name",
   "companies.name_en": "Name (English)",
   "companies.address_en": "Address (English)",
+  "companies.city_en": "City (English)",
+  "companies.post_code_en": "Postal code (English)",
   "companies.eik": "EIK",
   "companies.vat_number": "VAT number",
   "companies.address": "Address",

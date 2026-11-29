@@ -98,11 +98,15 @@ function SettingsInner() {
     const c = pack.company;
     setCompanyForm({
       name: str(c.name),
+      name_en: str(c.name_en),
       eik: str(c.eik),
       vat_number: str(c.vat_number),
       address: str(c.address),
+      address_en: str(c.address_en),
       city: str(c.city),
+      city_en: str(c.city_en),
       post_code: str(c.post_code),
+      post_code_en: str(c.post_code_en),
       country: str(c.country, "BG"),
       phone: str(c.phone),
       email: str(c.email),
@@ -202,11 +206,15 @@ function SettingsInner() {
       settingsObj.zhipu_api_key = keys.zhipu_api_key;
       await api.patch(`/v1/companies/${activeId}`, {
         name: companyForm.name,
+        name_en: companyForm.name_en,
         eik: companyForm.eik,
         vat_number: companyForm.vat_number,
         address: companyForm.address,
+        address_en: companyForm.address_en,
         city: companyForm.city,
+        city_en: companyForm.city_en,
         post_code: companyForm.post_code,
+        post_code_en: companyForm.post_code_en,
         country: companyForm.country,
         phone: companyForm.phone,
         email: companyForm.email,

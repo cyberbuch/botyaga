@@ -12,7 +12,9 @@ defmodule Botyaga.Companies.Company do
     field :address, :string
     field :address_en, :string, default: ""
     field :city, :string
+    field :city_en, :string, default: ""
     field :post_code, :string
+    field :post_code_en, :string, default: ""
     field :phone, :string
     field :email, :string
     field :website, :string

@@ -30,7 +30,9 @@ defmodule Botyaga.Printing.Invoice do
         %{
           company
           | name: or_trim(doc.company[:name_en], company.name),
-            address: or_trim(doc.company[:address_en], company.address)
+            address: or_trim(doc.company[:address_en], company.address),
+            city: or_trim(doc.company[:city_en], company.city),
+            post: or_trim(doc.company[:post_code_en], company.post)
         }
       else
         company

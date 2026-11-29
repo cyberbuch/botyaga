@@ -110,6 +110,8 @@ export const bgA = {
   "companies.name": "Име",
   "companies.name_en": "Име (английски)",
   "companies.address_en": "Адрес (английски)",
+  "companies.city_en": "Град (английски)",
+  "companies.post_code_en": "Пощенски код (английски)",
   "companies.eik": "ЕИК",
   "companies.vat_number": "ДДС номер",
   "companies.address": "Адрес",

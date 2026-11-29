@@ -17,6 +17,8 @@ defmodule BotyagaWeb.PrintEnTest do
           "name" => "Демо ООД",
           "name_en" => "Demo Ltd",
           "address_en" => "1 Example Street",
+          "city" => "София",
+          "city_en" => "Sofia",
           "eik" => "207123456"
         },
         user
@@ -84,6 +86,7 @@ defmodule BotyagaWeb.PrintEnTest do
     assert html =~ "Country: Germany"
     assert html =~ "Demo Ltd"
     assert html =~ "1 Example Street"
+    assert html =~ "Sofia"
     assert html =~ "Goods"
     assert html =~ "TOTAL DUE"
     assert html =~ "In words:"
