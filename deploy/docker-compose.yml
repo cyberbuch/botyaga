@@ -16,7 +16,7 @@ services:
       POSTGRES_PASSWORD: ${BOTYAGA_DB_PASSWORD:-postgres}
       POSTGRES_DB: ${BOTYAGA_DB_NAME:-botyaga_dev}
     ports:
-      - "${BOTYAGA_DB_PORT:-5433}:5432"
+      - "127.0.0.1:${BOTYAGA_DB_PORT:-5433}:5432"
     volumes:
       - botyaga_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -32,7 +32,7 @@ services:
     container_name: botyaga-print
     restart: unless-stopped
     ports:
-      - "${BOTYAGA_PRINT_PORT:-8094}:3000"
+      - "127.0.0.1:${BOTYAGA_PRINT_PORT:-8094}:3000"
 
   backend:
     build:
@@ -51,7 +51,7 @@ services:
       # лога (docker logs botyaga-backend). Задай силна парола през env.
       BOTYAGA_SUPERADMIN_PASSWORD: ${BOTYAGA_SUPERADMIN_PASSWORD:-}
     ports:
-      - "8093:8093"
+      - "127.0.0.1:8093:8093"
     depends_on:
       postgres:
         condition: service_healthy
@@ -75,7 +75,7 @@ services:
       BOTYAGA_JWT_SECRET: ${BOTYAGA_JWT_SECRET:-}
       PORT: 8096
     ports:
-      - "8096:8096"
+      - "127.0.0.1:8096:8096"
     depends_on:
       postgres:
         condition: service_healthy
@@ -100,7 +100,7 @@ services:
       NEXT_TELEMETRY_DISABLED: "1"
       TRANSPORT_API_PROXY: http://transport:8096
     ports:
-      - "3021:3021"
+      - "127.0.0.1:3021:3021"
     depends_on:
       backend:
         condition: service_healthy

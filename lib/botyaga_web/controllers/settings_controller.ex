@@ -5,7 +5,9 @@ defmodule BotyagaWeb.SettingsController do
   alias BotyagaWeb.{Render, Respond}
 
   def index(conn, params) do
-    Settings.index_items() |> Render.page(params) |> then(&Respond.ok(conn, &1))
+    as_super(conn, fn ->
+      Settings.index_items() |> Render.page(params) |> then(&Respond.ok(conn, &1))
+    end)
   end
 
   def update(conn, params) do
@@ -50,14 +52,16 @@ defmodule BotyagaWeb.SettingsController do
   end
 
   def db_check(conn, _params) do
-    Respond.ok(conn, DbCheck.integrity())
+    as_super(conn, fn -> Respond.ok(conn, DbCheck.integrity()) end)
   end
 
   def s3_test(conn, _params) do
-    case S3.test(Settings.s3_cfg()) do
-      {:ok, data} -> Respond.ok(conn, data)
-      error -> Respond.error(conn, error)
-    end
+    as_super(conn, fn ->
+      case S3.test(Settings.s3_cfg()) do
+        {:ok, data} -> Respond.ok(conn, data)
+        error -> Respond.error(conn, error)
+      end
+    end)
   end
 
   def s3_backup(conn, _params) do

@@ -57,7 +57,7 @@ defmodule BotyagaWeb.Render do
       additional_address_detail: company.additional_address_detail,
       address_type: company.address_type,
       region: company.region,
-      settings: company.settings,
+      settings: Botyaga.Companies.mask_settings(company.settings),
       created_at: Stamp.to_stamp(company.created_at)
     }
   end

@@ -368,8 +368,60 @@ defmodule Botyaga.Companies do
         |> Map.put(:oss_enabled, oss_enabled)
         |> Map.put(:fiscal_year_start_month, fiscal_month)
         |> apply_defaults(company)
+        |> preserve_settings_keys(company.settings)
 
       {:ok, Ecto.Changeset.change(company, changes)}
+    end
+  end
+
+  @key_mask "••••••••"
+  @company_secret_keys ["mistral_api_key", "zhipu_api_key"]
+
+  @doc "Маскира AI ключовете в settings JSON за клиентски отговор (без да ги издава)."
+  def mask_settings(raw) do
+    case Jason.decode(raw || "") do
+      {:ok, map} when is_map(map) ->
+        masked =
+          Enum.reduce(@company_secret_keys, map, fn k, acc ->
+            if Map.get(acc, k, "") != "", do: Map.put(acc, k, @key_mask), else: acc
+          end)
+
+        Jason.encode!(masked)
+
+      _ ->
+        raw || ""
+    end
+  end
+
+  # Маска или празно оставя стария ключ; нова стойност го заменя.
+  defp preserve_settings_keys(changes, existing_raw) do
+    case Map.fetch(changes, :settings) do
+      :error ->
+        changes
+
+      {:ok, new_raw} ->
+        existing = decode_map(existing_raw)
+        incoming = decode_map(new_raw)
+
+        merged =
+          Enum.reduce(@company_secret_keys, incoming, fn k, acc ->
+            new_val = Map.get(acc, k, "")
+
+            if new_val == "" or new_val == @key_mask do
+              Map.put(acc, k, Map.get(existing, k, ""))
+            else
+              acc
+            end
+          end)
+
+        Map.put(changes, :settings, Jason.encode!(merged))
+    end
+  end
+
+  defp decode_map(raw) do
+    case Jason.decode(raw || "") do
+      {:ok, map} when is_map(map) -> map
+      _ -> %{}
     end
   end
 
