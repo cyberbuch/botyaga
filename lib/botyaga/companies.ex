@@ -14,7 +14,7 @@ defmodule Botyaga.Companies do
   alias Botyaga.Companies.{Company, Location, Owner, Parent, Series}
 
   @string_fields ~w(name name_en eik vat_number vat_period currency address address_en city city_en post_code post_code_en phone email
-                     website mol manager_eik accountant_name accountant_egn tax_authority nap_office
+                     website mol mol_en manager_eik accountant_name accountant_egn tax_authority nap_office
                      vat_submitter vat_purchase_goods vat_sales_goods inventory_valuation_method country manager_name manager_egn
                      authorized_person_name authorized_person_egn vat_branch_number tax_accounting_basis
                      tax_entity software_company_name software_id software_version is_part_of_group

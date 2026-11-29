@@ -27,6 +27,7 @@ defmodule BotyagaWeb.Render do
       email: company.email,
       website: company.website,
       mol: company.mol,
+      mol_en: company.mol_en,
       manager_eik: company.manager_eik,
       accountant_name: company.accountant_name,
       accountant_egn: company.accountant_egn,

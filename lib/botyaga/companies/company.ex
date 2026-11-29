@@ -19,6 +19,7 @@ defmodule Botyaga.Companies.Company do
     field :email, :string
     field :website, :string
     field :mol, :string
+    field :mol_en, :string, default: ""
     field :manager_eik, :string
     field :accountant_name, :string
     field :accountant_egn, :string

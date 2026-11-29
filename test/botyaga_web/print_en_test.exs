@@ -19,6 +19,9 @@ defmodule BotyagaWeb.PrintEnTest do
           "address_en" => "1 Example Street",
           "city" => "София",
           "city_en" => "Sofia",
+          "post_code" => "1000",
+          "mol" => "Иван Петров",
+          "mol_en" => "Ivan Petrov",
           "eik" => "207123456"
         },
         user
@@ -87,6 +90,9 @@ defmodule BotyagaWeb.PrintEnTest do
     assert html =~ "Demo Ltd"
     assert html =~ "1 Example Street"
     assert html =~ "Sofia"
+    assert html =~ "MOL: Ivan Petrov"
+    assert html =~ "Prepared by: Ivan Petrov"
+    refute html =~ "Иван Петров"
     assert html =~ "Goods"
     assert html =~ "TOTAL DUE"
     assert html =~ "In words:"
@@ -101,6 +107,9 @@ defmodule BotyagaWeb.PrintEnTest do
     assert html =~ "ДОСТАВЧИК"
     assert html =~ "Държава: България"
     assert html =~ "Демо ООД"
+    assert html =~ "МОЛ: Иван Петров"
+    assert html =~ "Съставил: Иван Петров"
+    refute html =~ "Ivan Petrov"
   end
 
   test "превод без API ключ → 422", %{conn: conn} do

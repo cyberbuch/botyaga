@@ -38,6 +38,9 @@ export function SettingsCompanyTab({
             <SettingsField label={`${t("companies.name")} *`} span={2}>
               <input className="input" value={companyForm.name ?? ""} onChange={(e) => setC("name", e.target.value)} required />
             </SettingsField>
+            <SettingsField label={t("companies.name_en")} span={2}>
+              <input className="input" value={companyForm.name_en ?? ""} onChange={(e) => setC("name_en", e.target.value)} />
+            </SettingsField>
             <SettingsField label={`${t("companies.eik")} *`}>
               <input className="input" value={companyForm.eik ?? ""} onChange={(e) => setC("eik", e.target.value)} required />
             </SettingsField>
@@ -53,17 +56,11 @@ export function SettingsCompanyTab({
             <SettingsField label={t("companies.post_code")}>
               <input className="input" value={companyForm.post_code ?? ""} onChange={(e) => setC("post_code", e.target.value)} />
             </SettingsField>
-            <SettingsField label={t("companies.name_en")} span={2}>
-              <input className="input" value={companyForm.name_en ?? ""} onChange={(e) => setC("name_en", e.target.value)} />
-            </SettingsField>
             <SettingsField label={t("companies.address_en")} span={2}>
               <input className="input" value={companyForm.address_en ?? ""} onChange={(e) => setC("address_en", e.target.value)} />
             </SettingsField>
             <SettingsField label={t("companies.city_en")}>
               <input className="input" value={companyForm.city_en ?? ""} onChange={(e) => setC("city_en", e.target.value)} />
-            </SettingsField>
-            <SettingsField label={t("companies.post_code_en")}>
-              <input className="input" value={companyForm.post_code_en ?? ""} onChange={(e) => setC("post_code_en", e.target.value)} />
             </SettingsField>
             <SettingsField label={t("settings.country")}>
               <input className="input" value={companyForm.country ?? "BG"} onChange={(e) => setC("country", e.target.value)} />
@@ -79,6 +76,9 @@ export function SettingsCompanyTab({
             </SettingsField>
             <SettingsField label={t("companies.mol")}>
               <input className="input" value={companyForm.mol ?? ""} onChange={(e) => setC("mol", e.target.value)} />
+            </SettingsField>
+            <SettingsField label={t("companies.mol_en")}>
+              <input className="input" value={companyForm.mol_en ?? ""} onChange={(e) => setC("mol_en", e.target.value)} />
             </SettingsField>
             <SettingsField label={t("companies.tax_authority")}>
               <input className="input" value={companyForm.tax_authority ?? ""} onChange={(e) => setC("tax_authority", e.target.value)} />
