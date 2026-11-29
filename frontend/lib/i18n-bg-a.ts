@@ -194,6 +194,8 @@ export const bgA = {
   "stock.warnings": "Предупреждения",
   "stock.from": "От",
   "stock.to": "До",
+  "common.from_date": "От дата",
+  "common.to_date": "До дата",
   "stock.location": "Обект",
   "stock.all_locations": "Всички обекти",
   "stock.load": "Покажи",

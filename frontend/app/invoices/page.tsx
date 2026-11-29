@@ -37,6 +37,8 @@ function InvoicesInner() {
   const [typeFilter, setTypeFilter] = useState("");
   const [dirFilter, setDirFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [selected, setSelected] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [offset, setOffset] = useState(0);
@@ -80,6 +82,9 @@ function InvoicesInner() {
       if (typeFilter && inv.document_type !== typeFilter) return false;
       if (dirFilter && inv.direction !== dirFilter) return false;
       if (statusFilter && inv.status !== statusFilter) return false;
+      const day = (inv.issue_date || "").slice(0, 10);
+      if (dateFrom && day < dateFrom) return false;
+      if (dateTo && day > dateTo) return false;
       if (!q) return true;
       const name = (
         inv.counterpart_name ||
@@ -88,7 +93,7 @@ function InvoicesInner() {
       ).toLowerCase();
       return inv.number.toLowerCase().includes(q) || name.includes(q);
     });
-  }, [rows, search, typeFilter, dirFilter, statusFilter, counterparts]);
+  }, [rows, search, typeFilter, dirFilter, statusFilter, dateFrom, dateTo, counterparts]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const page = Math.min(Math.floor(offset / PAGE_SIZE), pageCount - 1);
@@ -217,6 +222,14 @@ function InvoicesInner() {
               <option value="draft">{t("invoices.status.draft")}</option>
               <option value="posted">{t("invoices.status.posted")}</option>
             </select>
+          </div>
+          <div className="field">
+            <label className="label">{t("common.from_date")}</label>
+            <input className="input" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+          </div>
+          <div className="field">
+            <label className="label">{t("common.to_date")}</label>
+            <input className="input" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
           </div>
         </div>
       </div>

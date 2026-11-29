@@ -139,6 +139,8 @@ function JournalInner() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [q, setQ] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [offset, setOffset] = useState(0);
   const [selected, setSelected] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
@@ -345,13 +347,16 @@ function JournalInner() {
 
   const filteredEntries = useMemo(() => {
     const s = q.trim().toLowerCase();
-    if (!s) return entries;
-    return entries.filter((en) =>
-      `${en.entry_date} ${en.document_type} ${en.document_id} ${en.document_number ?? ""} ${en.description} ${en.counterpart_name}`
+    return entries.filter((en) => {
+      const day = toDateInput(en.entry_date);
+      if (dateFrom && day < dateFrom) return false;
+      if (dateTo && day > dateTo) return false;
+      if (!s) return true;
+      return `${en.entry_date} ${en.document_type} ${en.document_id} ${en.document_number ?? ""} ${en.description} ${en.counterpart_name}`
         .toLowerCase()
-        .includes(s)
-    );
-  }, [entries, q]);
+        .includes(s);
+    });
+  }, [entries, q, dateFrom, dateTo]);
 
   const pageCount = Math.max(1, Math.ceil(filteredEntries.length / PAGE_SIZE));
   const page = Math.min(Math.floor(offset / PAGE_SIZE), pageCount - 1);
@@ -494,13 +499,25 @@ function JournalInner() {
 
       {error && <div className="error-text">{error}</div>}
       {notice && <div className="muted" style={{ marginBottom: 8 }}>{notice}</div>}
-      <div className="card" style={{ marginBottom: 12 }}>
-        <input
-          className="input"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={t("common.search")}
-        />
+      <div className="card" style={{ marginBottom: 12, padding: 16 }}>
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
+          <div className="field" style={{ flex: 1, minWidth: 200 }}>
+            <input
+              className="input"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t("common.search")}
+            />
+          </div>
+          <div className="field">
+            <label className="label">{t("common.from_date")}</label>
+            <input className="input" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+          </div>
+          <div className="field">
+            <label className="label">{t("common.to_date")}</label>
+            <input className="input" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+          </div>
+        </div>
       </div>
 
       {selected.length > 0 && (

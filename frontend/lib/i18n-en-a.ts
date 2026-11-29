@@ -189,6 +189,8 @@ export const enA = {
   "stock.warnings": "Warnings",
   "stock.from": "From",
   "stock.to": "To",
+  "common.from_date": "From date",
+  "common.to_date": "To date",
   "stock.location": "Location",
   "stock.all_locations": "All locations",
   "stock.load": "Show",
