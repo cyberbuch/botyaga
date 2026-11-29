@@ -306,8 +306,6 @@ export const bgA = {
   "settings.vat_sales_goods": "Описание за продажби (ДДС дневник)",
   "settings.mistral_key": "Mistral AI API ключ",
   "settings.mistral_hint": "По фирма. Европейски оператор: финансовите данни не се изнасят към трети страни. VIES и адрес към SAF-T, сканиране на фактури (OCR 4.1 + Small 4).",
-  "settings.zhipu_key": "Zhipu AI (GLM-OCR) API ключ",
-  "settings.zhipu_hint": "Китайски AI отхвърля сканиране на фактури. Не се ползва за покупки/продажби.",
   "settings.save.company": "Запази данните",
   "settings.save.saft": "Запази SAF-T",
   "settings.saved.company": "Данните на фирмата са запазени",

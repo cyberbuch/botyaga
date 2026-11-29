@@ -26,8 +26,8 @@ export function SettingsCompanyTab({
   t: (k: string) => string;
   companyForm: Form;
   setC: (k: string, v: string) => void;
-  keys: { mistral_api_key: string; zhipu_api_key: string };
-  setKeys: (fn: (k: { mistral_api_key: string; zhipu_api_key: string }) => { mistral_api_key: string; zhipu_api_key: string }) => void;
+  keys: { mistral_api_key: string };
+  setKeys: (fn: (k: { mistral_api_key: string }) => { mistral_api_key: string }) => void;
   saving: boolean;
   onSubmit: (e: FormEvent) => void;
 }) {
@@ -225,12 +225,6 @@ export function SettingsCompanyTab({
               <input className="input" type="password" autoComplete="off" value={keys.mistral_api_key} onChange={(e) => setKeys((k) => ({ ...k, mistral_api_key: e.target.value }))} />
               <p className="muted" style={{ fontSize: 12, margin: "4px 0 0" }}>
                 {t("settings.mistral_hint")}
-              </p>
-            </SettingsField>
-            <SettingsField label={t("settings.zhipu_key")} span={2}>
-              <input className="input" value={keys.zhipu_api_key} onChange={(e) => setKeys((k) => ({ ...k, zhipu_api_key: e.target.value }))} />
-              <p className="muted" style={{ fontSize: 12, margin: "4px 0 0" }}>
-                {t("settings.zhipu_hint")}
               </p>
             </SettingsField>
           </div>

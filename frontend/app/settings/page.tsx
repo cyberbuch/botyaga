@@ -38,14 +38,13 @@ function str(v: unknown, fallback = ""): string {
   return String(v);
 }
 
-function parseKeys(raw: unknown): { mistral_api_key: string; zhipu_api_key: string } {
-  const empty = { mistral_api_key: "", zhipu_api_key: "" };
+function parseKeys(raw: unknown): { mistral_api_key: string } {
+  const empty = { mistral_api_key: "" };
   if (typeof raw !== "string" || !raw) return empty;
   try {
     const o = JSON.parse(raw) as Record<string, unknown>;
     return {
       mistral_api_key: str(o.mistral_api_key),
-      zhipu_api_key: str(o.zhipu_api_key),
     };
   } catch {
     return empty;
@@ -66,7 +65,7 @@ function SettingsInner() {
 
   const [companyForm, setCompanyForm] = useState<Form>({});
   const [saftForm, setSaftForm] = useState<Form>({});
-  const [keys, setKeys] = useState({ mistral_api_key: "", zhipu_api_key: "" });
+  const [keys, setKeys] = useState({ mistral_api_key: "" });
   const [rawSettings, setRawSettings] = useState("{}");
 
   const [locations, setLocations] = useState<Location[]>([]);
@@ -203,7 +202,6 @@ function SettingsInner() {
         settingsObj = {};
       }
       settingsObj.mistral_api_key = keys.mistral_api_key;
-      settingsObj.zhipu_api_key = keys.zhipu_api_key;
       await api.patch(`/v1/companies/${activeId}`, {
         name: companyForm.name,
         name_en: companyForm.name_en,

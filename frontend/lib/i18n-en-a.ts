@@ -301,8 +301,6 @@ export const enA = {
   "settings.vat_sales_goods": "Sales description (VAT journal)",
   "settings.mistral_key": "Mistral AI API key",
   "settings.mistral_hint": "Per company. EU operator: financial data is not exported to third countries. VIES and address to SAF-T, invoice scan (OCR 4.1 + Small 4).",
-  "settings.zhipu_key": "Zhipu AI (GLM-OCR) API key",
-  "settings.zhipu_hint": "Chinese AI rejects invoice scanning. Not used for purchases/sales.",
   "settings.save.company": "Save company",
   "settings.save.saft": "Save SAF-T",
   "settings.saved.company": "Company details saved",
