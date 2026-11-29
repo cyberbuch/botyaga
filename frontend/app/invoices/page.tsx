@@ -277,6 +277,7 @@ function InvoicesInner() {
                     title={t("invoices.bulk.select_all")}
                   />
                 </th>
+                <th style={{ width: 28 }} title={t("invoices.direction")}></th>
                 <th>{t("invoices.document_type")}</th>
                 <th>{t("invoices.number")}</th>
                 <th>{t("invoices.issue_date")}</th>
@@ -296,6 +297,19 @@ function InvoicesInner() {
                       checked={selected.includes(inv.id)}
                       onChange={() => toggleOne(inv.id)}
                     />
+                  </td>
+                  <td style={{ textAlign: "center" }}>
+                    <span
+                      title={t(`invoices.direction.${inv.direction}`)}
+                      style={{
+                        color: inv.direction === "out" ? "#15803d" : "#d4a017",
+                        fontWeight: 700,
+                        fontSize: 18,
+                        lineHeight: 1
+                      }}
+                    >
+                      {inv.direction === "out" ? "↑" : "↓"}
+                    </span>
                   </td>
                   <td>
                     <Link href={`/invoices/${inv.id}`}>
