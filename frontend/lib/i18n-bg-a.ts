@@ -647,6 +647,8 @@ export const bgA = {
   "invoices.print": "Печат",
   "invoices.print_en": "Печат (EN)",
   "invoices.print_en_hint": "Втори печат на английски за ЕС",
+  "invoices.print_en_odt": "ODT (EN)",
+  "invoices.print_en_odt_hint": "Английски ODT за редактиране в LibreOffice",
   "invoices.recipient": "ПОЛУЧАТЕЛ",
   "invoices.supplier": "ДОСТАВЧИК",
   "invoices.bank_account": "Банкова сметка",

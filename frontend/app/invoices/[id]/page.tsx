@@ -256,6 +256,21 @@ function DetailInner() {
           >
             {t("invoices.print_en")}
           </button>
+          <button
+            className="btn btn-sm"
+            disabled={busy === "print_en_odt"}
+            title={t("invoices.print_en_odt_hint")}
+            onClick={() =>
+              run("print_en_odt", () =>
+                downloadFile(
+                  `/v1/invoices/${inv.id}/print?format=odt&lang=en${isCopy ? "&copy=1" : ""}`,
+                  `${filename("odt")}`
+                )
+              )
+            }
+          >
+            {t("invoices.print_en_odt")}
+          </button>
           {draft && (
             <IconButton
               icon="delete"

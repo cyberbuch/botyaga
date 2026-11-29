@@ -638,6 +638,8 @@ export const enA = {
   "invoices.print": "Print",
   "invoices.print_en": "Print (EN)",
   "invoices.print_en_hint": "Second print in English for the EU",
+  "invoices.print_en_odt": "ODT (EN)",
+  "invoices.print_en_odt_hint": "English ODT for editing in LibreOffice",
   "invoices.recipient": "RECIPIENT",
   "invoices.supplier": "SUPPLIER",
   "invoices.bank_account": "Bank account",

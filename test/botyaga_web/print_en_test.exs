@@ -109,4 +109,10 @@ defmodule BotyagaWeb.PrintEnTest do
     conn = post(conn, "/v1/products/translate", %{"text" => ""})
     assert json_response(conn, 422)["detail"] == "текстът е празен"
   end
+
+  test "английски ODT за редактиране (LibreOffice)", %{company: company, inv: inv} do
+    {:ok, r} = Invoice.build(company.id, inv["id"], "odt", false, "en")
+    assert r.format == "odt"
+    assert byte_size(r.bytes) > 0
+  end
 end
