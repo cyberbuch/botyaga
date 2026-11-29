@@ -4,6 +4,7 @@ defmodule Botyaga.Catalog.Product do
   schema "products" do
     field :company_id, :id
     field :name, :string
+    field :name_en, :string, default: ""
     field :code, :string
     field :description, :string
     field :unit, :string, default: "C62"

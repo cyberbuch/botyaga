@@ -1,7 +1,9 @@
 defmodule Botyaga.Printing.Invoice do
   @moduledoc """
   Block-ове за печат на фактура. Получател и доставчик се разменят при входяща.
-  Порт на `invoice_print.rs#blocks`.
+  Поддържа втори печат на английски (`lang: "en"`) за ЕС: английски етикети,
+  име/адрес на фирмата от EN полетата, имена на продуктите на английски и
+  държава в хедъра (по подразбиране България). Порт на `invoice_print.rs#blocks`.
   """
 
   alias Botyaga.Dec
@@ -9,19 +11,31 @@ defmodule Botyaga.Printing.Invoice do
   alias Botyaga.Printing.{Load, Words}
   alias Botyaga.Vat
 
-  def build(company_id, id, format, copy) do
+  def build(company_id, id, format, copy, lang \\ "bg") do
     with {:ok, fmt} <- Printing.check_format(format),
          {:ok, doc} <- Load.load(company_id, id),
-         {:ok, bytes} <- Printing.render(blocks(doc, copy), fmt) do
+         {:ok, bytes} <- Printing.render(blocks(doc, copy, lang), fmt) do
       filename = Printing.download_name(doc.inv.number, doc.inv.document_type, fmt)
       {:ok, %{bytes: bytes, filename: filename, format: fmt}}
     end
   end
 
-  def blocks(doc, copy) do
+  def blocks(doc, copy, lang \\ "bg") do
     inv = doc.inv
     outgoing = inv.direction != "in"
     company = Load.party(doc.company)
+
+    company =
+      if lang == "en" do
+        %{
+          company
+          | name: or_trim(doc.company[:name_en], company.name),
+            address: or_trim(doc.company[:address_en], company.address)
+        }
+      else
+        company
+      end
+
     counterpart = Load.party(doc.counterpart)
 
     counterpart =
@@ -35,42 +49,64 @@ defmodule Botyaga.Printing.Invoice do
     number = "#{Printing.doc_prefix(inv.document_type)}#{inv.number}"
 
     out = []
-    out = if inv.status == "cancelled", do: out ++ [{:line, "АНУЛИРАНА"}], else: out
-
-    head_title =
-      if inv.document_type == "09" and String.trim(inv.vat_article || "") != "",
-        do: "ПРОТОКОЛ ПО #{String.upcase(String.trim(inv.vat_article))} ОТ ЗДДС",
-        else: Printing.doc_title(inv.document_type)
-
-    label = if copy, do: "КОПИЕ", else: "ОРИГИНАЛ"
-    out = out ++ [{:head, head_title}, {:line, "( #{label} )"}, {:line, "№ #{number}"}]
 
     out =
-      if String.trim(doc.original_number) != "",
-        do:
-          out ++
-            [
-              {:line,
-               "Към документ № #{doc.original_number} / #{Printing.bg_date(doc.original_date)}"}
-            ],
+      if inv.status == "cancelled",
+        do: out ++ [{:line, pick(lang, "АНУЛИРАНА", "CANCELLED")}],
         else: out
+
+    head_title =
+      if inv.document_type == "09" and String.trim(inv.vat_article || "") != "" do
+        art = String.upcase(String.trim(inv.vat_article))
+        pick(lang, "ПРОТОКОЛ ПО #{art} ОТ ЗДДС", "PROTOCOL UNDER #{art} OF THE VAT ACT")
+      else
+        Printing.doc_title(inv.document_type, lang)
+      end
+
+    label =
+      pick(lang, if(copy, do: "КОПИЕ", else: "ОРИГИНАЛ"), if(copy, do: "COPY", else: "ORIGINAL"))
+
+    out =
+      out ++
+        [
+          {:head, head_title},
+          {:line, "( #{label} )"},
+          {:line, "#{pick(lang, "№", "No.")} #{number}"}
+        ]
+
+    out =
+      if String.trim(doc.original_number) != "" do
+        txt =
+          pick(lang, "Към документ №", "Against document No.") <>
+            " #{doc.original_number} / #{Printing.bg_date(doc.original_date)}"
+
+        out ++ [{:line, txt}]
+      else
+        out
+      end
 
     out =
       if String.trim(inv.issue_date || "") != "",
-        do: out ++ [{:line, "Дата: #{Printing.bg_date(inv.issue_date)}"}],
+        do:
+          out ++ [{:line, "#{pick(lang, "Дата:", "Date:")} #{Printing.bg_date(inv.issue_date)}"}],
         else: out
 
     out =
       if String.trim(inv.tax_event_date || "") != "",
-        do: out ++ [{:line, "Дан. дата: #{Printing.bg_date(inv.tax_event_date)}"}],
+        do:
+          out ++
+            [
+              {:line,
+               "#{pick(lang, "Дан. дата:", "Tax point date:")} #{Printing.bg_date(inv.tax_event_date)}"}
+            ],
         else: out
 
     out =
       out ++
         [
-          {:table, parties(recipient, supplier)},
-          {:table, lines(doc)},
-          {:totals, totals(inv, currency)}
+          {:table, parties(recipient, supplier, lang)},
+          {:table, lines(doc, lang)},
+          {:totals, totals(inv, currency, lang)}
         ]
 
     method = String.trim(inv.payment_method || "")
@@ -81,21 +117,25 @@ defmodule Botyaga.Printing.Invoice do
 
     out =
       if bank_payment do
-        out ++ [{:line, "Начин: По банкова сметка"}]
+        out ++ [{:line, pick(lang, "Начин: По банкова сметка", "Payment: Bank transfer")}]
       else
-        if method != "", do: out ++ [{:line, "Начин на плащане: #{method}"}], else: out
+        if method != "",
+          do: out ++ [{:line, "#{pick(lang, "Начин на плащане:", "Payment method:")} #{method}"}],
+          else: out
       end
 
     out =
       if String.trim(inv.due_date || "") != "",
-        do: out ++ [{:line, "Срок: #{Printing.bg_date(inv.due_date)}"}],
+        do:
+          out ++
+            [{:line, "#{pick(lang, "Срок:", "Due date:")} #{Printing.bg_date(inv.due_date)}"}],
         else: out
 
     out =
       if bank_payment do
         bank_lines =
           [
-            {"Банка: #{bank_name}", bank_name != ""},
+            {"#{pick(lang, "Банка:", "Bank:")} #{bank_name}", bank_name != ""},
             {"IBAN: #{bank_iban}", bank_iban != ""},
             {"BIC: #{bank_bic}", bank_bic != ""}
           ]
@@ -109,63 +149,91 @@ defmodule Botyaga.Printing.Invoice do
 
     out =
       if String.trim(inv.notes || "") != "",
-        do: out ++ [{:line, "Забележка: #{String.trim(inv.notes)}"}],
+        do: out ++ [{:line, "#{pick(lang, "Забележка:", "Note:")} #{String.trim(inv.notes)}"}],
         else: out
 
     out =
-      if String.trim(inv.vat_exemption_reason || "") != "",
-        do:
-          out ++
-            [
-              {:line,
-               "Основание за неначисляване на ДДС: #{Vat.Ex.print_label(String.trim(inv.vat_exemption_reason))}"}
-            ],
-        else: out
+      if String.trim(inv.vat_exemption_reason || "") != "" do
+        lbl = pick(lang, "Основание за неначисляване на ДДС:", "VAT exemption reason:")
+        out ++ [{:line, "#{lbl} #{Vat.Ex.print_label(String.trim(inv.vat_exemption_reason))}"}]
+      else
+        out
+      end
 
     total = Dec.money(Dec.or0(inv.total_amount))
-    out = out ++ [{:line, "Словом: #{Words.words(total, currency)}"}]
-    out ++ [{:table, signatures(recipient, supplier)}]
+
+    out =
+      out ++
+        [{:line, "#{pick(lang, "Словом:", "In words:")} #{Words.words(total, currency, lang)}"}]
+
+    out ++ [{:table, signatures(recipient, supplier, lang)}]
   end
 
-  defp signatures(rec, sup) do
+  defp pick("en", _bg, en), do: en
+  defp pick(_lang, bg, _en), do: bg
+
+  defp signatures(rec, sup, lang) do
     received = if rec.contact != "", do: rec.contact <> " ", else: ""
     prepared = if sup.mol != "", do: sup.mol <> " ", else: ""
 
     [
       [
-        "Получил: #{received}____________________",
-        "Съставил: #{prepared}____________________"
+        "#{pick(lang, "Получил:", "Received by:")} #{received}____________________",
+        "#{pick(lang, "Съставил:", "Prepared by:")} #{prepared}____________________"
       ]
     ]
   end
 
-  defp parties(rec, sup) do
-    sup_vat = "ДДС №: #{sup.vat}"
-    sup_vat = if sup.mol != "", do: sup_vat <> " · МОЛ: " <> sup.mol, else: sup_vat
+  defp parties(rec, sup, lang) do
+    sup_vat = "#{pick(lang, "ДДС №:", "VAT No:")} #{sup.vat}"
+
+    sup_vat =
+      if sup.mol != "",
+        do: sup_vat <> " · #{pick(lang, "МОЛ:", "MOL:")} " <> sup.mol,
+        else: sup_vat
 
     rows = [
-      ["ПОЛУЧАТЕЛ", "ДОСТАВЧИК"],
+      [pick(lang, "ПОЛУЧАТЕЛ", "CLIENT"), pick(lang, "ДОСТАВЧИК", "SUPPLIER")],
       [rec.name, sup.name],
       [place(rec.address, rec.city), place(sup.address, sup.city)],
-      ["ЕИК: #{rec.eik}", "ЕИК: #{sup.eik}"],
-      ["ДДС №: #{rec.vat}", sup_vat]
+      [
+        "#{pick(lang, "Държава:", "Country:")} #{Printing.country_name(rec.country, lang)}",
+        "#{pick(lang, "Държава:", "Country:")} #{Printing.country_name(sup.country, lang)}"
+      ],
+      ["#{pick(lang, "ЕИК:", "EIK:")} #{rec.eik}", "#{pick(lang, "ЕИК:", "EIK:")} #{sup.eik}"],
+      ["#{pick(lang, "ДДС №:", "VAT No:")} #{rec.vat}", sup_vat]
     ]
 
-    if rec.contact != "", do: rows ++ [["Лице за контакт: #{rec.contact}", ""]], else: rows
+    if rec.contact != "",
+      do: rows ++ [["#{pick(lang, "Лице за контакт:", "Contact person:")} #{rec.contact}", ""]],
+      else: rows
   end
 
-  defp lines(doc) do
-    header = ["No", "Стока / услуга", "К-во", "Мярка", "Ед. цена", "ДДС%", "Общо"]
+  defp lines(doc, lang) do
+    header = [
+      "No",
+      pick(lang, "Стока / услуга", "Goods / service"),
+      pick(lang, "К-во", "Qty"),
+      pick(lang, "Мярка", "Unit"),
+      pick(lang, "Ед. цена", "Unit price"),
+      pick(lang, "ДДС%", "VAT%"),
+      pick(lang, "Общо", "Amount")
+    ]
 
     rows =
       doc.lines
       |> Enum.with_index()
       |> Enum.map(fn {line, i} ->
+        desc =
+          if lang == "en" and String.trim(line[:name_en] || "") != "",
+            do: line[:name_en],
+            else: line.description || ""
+
         [
           Integer.to_string(i + 1),
-          line.description || "",
+          desc,
           line.quantity || "",
-          unit_display(line.unit || ""),
+          unit_display(line.unit || "", lang),
           Dec.money(Dec.or0(line.unit_price)),
           line.vat_rate || "",
           Dec.money(Dec.or0(line.net_amount))
@@ -175,7 +243,7 @@ defmodule Botyaga.Printing.Invoice do
     [header | rows]
   end
 
-  defp totals(inv, currency) do
+  defp totals(inv, currency, lang) do
     rows = []
 
     rows =
@@ -183,24 +251,46 @@ defmodule Botyaga.Printing.Invoice do
         rows ++
           [
             [
-              "Статистическа стойност",
+              pick(lang, "Статистическа стойност", "Statistical value"),
               "#{Dec.money(Dec.or0(inv.customs_statistical))} #{currency}"
             ],
-            ["Мито", "#{Dec.money(Dec.or0(inv.customs_duty))} #{currency}"]
+            [pick(lang, "Мито", "Duty"), "#{Dec.money(Dec.or0(inv.customs_duty))} #{currency}"]
           ]
       else
         rows
       end
 
-    rows = rows ++ [["Данъчна основа", "#{Dec.money(Dec.or0(inv.net_amount))} #{currency}"]]
-    rows = rows ++ [["ДДС", "#{Dec.money(Dec.or0(inv.vat_amount))} #{currency}"]]
+    rows =
+      rows ++
+        [
+          [
+            pick(lang, "Данъчна основа", "Tax base"),
+            "#{Dec.money(Dec.or0(inv.net_amount))} #{currency}"
+          ]
+        ]
+
+    rows =
+      rows ++ [[pick(lang, "ДДС", "VAT"), "#{Dec.money(Dec.or0(inv.vat_amount))} #{currency}"]]
 
     rows =
       if Dec.or0(inv.discount_amount) > 0,
-        do: rows ++ [["Отстъпка", "#{Dec.money(Dec.or0(inv.discount_amount))} #{currency}"]],
+        do:
+          rows ++
+            [
+              [
+                pick(lang, "Отстъпка", "Discount"),
+                "#{Dec.money(Dec.or0(inv.discount_amount))} #{currency}"
+              ]
+            ],
         else: rows
 
-    rows ++ [["ОБЩО ЗА ПЛАЩАНЕ", "#{Dec.money(Dec.or0(inv.total_amount))} #{currency}"]]
+    rows ++
+      [
+        [
+          pick(lang, "ОБЩО ЗА ПЛАЩАНЕ", "TOTAL DUE"),
+          "#{Dec.money(Dec.or0(inv.total_amount))} #{currency}"
+        ]
+      ]
   end
 
   defp place(address, city) do
@@ -217,9 +307,14 @@ defmodule Botyaga.Printing.Invoice do
     if t == "", do: fallback, else: t
   end
 
-  def unit_display(code) do
-    case String.trim(code || "") do
-      u when u in ["", "C62", "EA", "PCE", "H87", "E48", "NAR"] -> "бр."
+  def unit_display(code, lang \\ "bg")
+  def unit_display(code, "en"), do: en_unit(String.trim(code || ""))
+  def unit_display(code, _lang), do: bg_unit(String.trim(code || ""))
+
+  defp bg_unit(u) when u in ["", "C62", "EA", "PCE", "H87", "E48", "NAR"], do: "бр."
+
+  defp bg_unit(code) do
+    case code do
       "SET" -> "к-т"
       "PR" -> "чифт"
       "DZN" -> "дуз."
@@ -254,6 +349,35 @@ defmodule Botyaga.Printing.Invoice do
       "MON" -> "месец"
       "WEE" -> "седм."
       "PK" -> "пакет"
+      other -> other
+    end
+  end
+
+  defp en_unit(u) when u in ["", "C62", "EA", "PCE", "H87", "E48", "NAR"], do: "pcs"
+
+  defp en_unit(code) do
+    case code do
+      "SET" -> "set"
+      "PR" -> "pair"
+      "DZN" -> "dozen"
+      "KGM" -> "kg"
+      "GRM" -> "g"
+      "MGM" -> "mg"
+      "TNE" -> "t"
+      "MTR" -> "m"
+      "CMT" -> "cm"
+      "MMT" -> "mm"
+      "KMT" -> "km"
+      "MTK" -> "m²"
+      "CMK" -> "cm²"
+      "MMK" -> "mm²"
+      u when u in ["LTR", "LT"] -> "l"
+      "MLT" -> "ml"
+      "HUR" -> "hour"
+      "DAY" -> "day"
+      "MON" -> "month"
+      "WEE" -> "week"
+      "PK" -> "package"
       other -> other
     end
   end

@@ -34,6 +34,7 @@ interface Cn8Suggestion {
 
 export const emptyProductForm = {
   name: "",
+  name_en: "",
   code: "",
   description: "",
   unit: "C62",
@@ -62,6 +63,7 @@ export function productAccountLabel(a: ProductFormAccount): string {
 export function productPayload(form: ProductFormValues) {
   return {
     name: form.name.trim(),
+    name_en: form.name_en.trim(),
     code: form.code.trim(),
     description: form.description,
     unit: form.unit || "C62",
@@ -138,6 +140,7 @@ export function ProductForm({
   const [cn8Candidates, setCn8Candidates] = useState<Cn8Item[]>([]);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiNote, setAiNote] = useState("");
+  const [trBusy, setTrBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -197,6 +200,19 @@ export function ProductForm({
       setFormError(err instanceof Error ? err.message : String(err));
     } finally {
       setAiBusy(false);
+    }
+  };
+
+  const translateEn = async () => {
+    setTrBusy(true);
+    setFormError("");
+    try {
+      const r = await api.post<{ text: string }>("/v1/products/translate", { text: form.name });
+      setForm({ ...form, name_en: r.text });
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setTrBusy(false);
     }
   };
 
@@ -264,6 +280,25 @@ export function ProductForm({
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
           />
+        </div>
+        <div className="field" style={{ gridColumn: "1 / -1" }}>
+          <label className="label">{t("products.name_en")}</label>
+          <div style={{ display: "flex", gap: 8 }}>
+            <input
+              className="input"
+              value={form.name_en}
+              onChange={(e) => setForm({ ...form, name_en: e.target.value })}
+              placeholder={t("products.name_en_hint")}
+            />
+            <button
+              type="button"
+              className="btn"
+              disabled={trBusy || !form.name.trim()}
+              onClick={translateEn}
+            >
+              {trBusy ? t("products.translate_busy") : t("products.translate_en")}
+            </button>
+          </div>
         </div>
         <div className="field">
           <label className="label">{t("products.product_type")}</label>

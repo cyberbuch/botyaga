@@ -64,6 +64,7 @@ defmodule Botyaga.Catalog.Products do
   defp fields do
     [
       :name,
+      :name_en,
       :code,
       :description,
       :unit,
@@ -87,7 +88,7 @@ defmodule Botyaga.Catalog.Products do
 
   defp apply_params(product, params) do
     strings =
-      ~w(name code description unit price cost_price vat_rate product_type cn8_code cn8_name)
+      ~w(name name_en code description unit price cost_price vat_rate product_type cn8_code cn8_name)
 
     flags = ~w(is_service is_inventory is_active auto_write_off)
     ints = ~w(inventory_account_id revenue_account_id expense_account_id)

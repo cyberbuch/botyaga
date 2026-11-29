@@ -244,6 +244,18 @@ function DetailInner() {
               {fmt.toUpperCase()}
             </button>
           ))}
+          <button
+            className="btn btn-sm"
+            disabled={busy === "print_en"}
+            title={t("invoices.print_en_hint")}
+            onClick={() =>
+              run("print_en", () =>
+                printFile(`/v1/invoices/${inv.id}/print?format=pdf&lang=en${isCopy ? "&copy=1" : ""}`)
+              )
+            }
+          >
+            {t("invoices.print_en")}
+          </button>
           {draft && (
             <IconButton
               icon="delete"

@@ -12,6 +12,7 @@ const config: CrudConfig = {
   titleKey: "companies.title",
   fields: [
     { name: "name", labelKey: "companies.name", type: "text", required: true },
+    { name: "name_en", labelKey: "companies.name_en", type: "text" },
     { name: "eik", labelKey: "companies.eik", type: "text", required: true },
     { name: "vat_number", labelKey: "companies.vat_number", type: "text" },
     { name: "is_vat_registered", labelKey: "companies.is_vat_registered", type: "checkbox" },
@@ -37,6 +38,7 @@ const config: CrudConfig = {
       ],
     },
     { name: "address", labelKey: "companies.address", type: "text" },
+    { name: "address_en", labelKey: "companies.address_en", type: "text" },
     { name: "city", labelKey: "companies.city", type: "text" },
     { name: "post_code", labelKey: "companies.post_code", type: "text" },
     { name: "phone", labelKey: "companies.phone", type: "text" },

@@ -146,10 +146,11 @@ defmodule BotyagaWeb.InvoicesController do
 
   def print(conn, %{"id" => id} = params) do
     copy = Map.get(params, "copy") == "1"
+    lang = if Map.get(params, "lang") == "en", do: "en", else: "bg"
 
     with {:ok, company_id} <- active(conn),
          {:ok, result} <-
-           Printing.Invoice.build(company_id, id, Map.get(params, "format", ""), copy) do
+           Printing.Invoice.build(company_id, id, Map.get(params, "format", ""), copy, lang) do
       Respond.attachment(conn, result.bytes, Printing.mime(result.format), result.filename)
     else
       error -> Respond.error(conn, error)

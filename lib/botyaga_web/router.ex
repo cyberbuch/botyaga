@@ -116,6 +116,7 @@ defmodule BotyagaWeb.Router do
     get "/products", CatalogController, :products
     post "/products", CatalogController, :product_create
     post "/products/cn8-suggest", CatalogController, :cn8_suggest
+    post "/products/translate", CatalogController, :translate
     get "/products/:id", CatalogController, :product_show
     patch "/products/:id", CatalogController, :product_update
     delete "/products/:id", CatalogController, :product_delete

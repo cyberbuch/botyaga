@@ -26,6 +26,7 @@ interface Account {
 interface Product {
   id: number;
   name: string;
+  name_en: string;
   code: string;
   description: string;
   unit: string;
@@ -112,6 +113,7 @@ function ProductsInner() {
   const openEdit = (p: Product) => {
     setInitial({
       name: p.name ?? "",
+      name_en: p.name_en ?? "",
       code: p.code ?? "",
       description: p.description ?? "",
       unit: p.unit || "C62",

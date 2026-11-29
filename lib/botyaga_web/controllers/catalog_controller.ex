@@ -28,6 +28,15 @@ defmodule BotyagaWeb.CatalogController do
     end
   end
 
+  def translate(conn, params) do
+    with {:ok, company_id} <- active(conn),
+         {:ok, english} <- Botyaga.Translate.to_english(company_id, params["text"]) do
+      Respond.ok(conn, %{text: english})
+    else
+      error -> Respond.error(conn, error)
+    end
+  end
+
   def account_show(conn, %{"id" => id}) do
     with {:ok, company_id} <- active(conn),
          {:ok, account} <- Accounts.get(company_id, id) do

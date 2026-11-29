@@ -108,6 +108,8 @@ export const bgA = {
   // фирми
   "companies.title": "Фирми",
   "companies.name": "Име",
+  "companies.name_en": "Име (английски)",
+  "companies.address_en": "Адрес (английски)",
   "companies.eik": "ЕИК",
   "companies.vat_number": "ДДС номер",
   "companies.address": "Адрес",
@@ -498,6 +500,10 @@ export const bgA = {
   // стоки и услуги
   "products.title": "Стоки и услуги",
   "products.name": "Наименование",
+  "products.name_en": "Наименование (английски)",
+  "products.name_en_hint": "За печат на английски (ЕС)",
+  "products.translate_en": "Превод с AI",
+  "products.translate_busy": "Превеждане…",
   "products.code": "Код",
   "products.code_hint": "Оставете празно за автоматичен номер",
   "products.description": "Описание",
@@ -639,6 +645,8 @@ export const bgA = {
   "invoices.original": "ОРИГИНАЛ",
   "invoices.copy": "КОПИЕ",
   "invoices.print": "Печат",
+  "invoices.print_en": "Печат (EN)",
+  "invoices.print_en_hint": "Втори печат на английски за ЕС",
   "invoices.recipient": "ПОЛУЧАТЕЛ",
   "invoices.supplier": "ДОСТАВЧИК",
   "invoices.bank_account": "Банкова сметка",

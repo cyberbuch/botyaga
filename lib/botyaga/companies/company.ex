@@ -3,12 +3,14 @@ defmodule Botyaga.Companies.Company do
 
   schema "companies" do
     field :name, :string
+    field :name_en, :string, default: ""
     field :eik, :string
     field :vat_number, :string
     field :is_vat_registered, :integer, default: 0
     field :vat_period, :string, default: "monthly"
     field :currency, :string, default: "EUR"
     field :address, :string
+    field :address_en, :string, default: ""
     field :city, :string
     field :post_code, :string
     field :phone, :string

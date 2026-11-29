@@ -144,7 +144,27 @@ defmodule Botyaga.Printing do
     end
   end
 
-  def doc_title(t) do
+  def doc_title(t, lang \\ "bg")
+
+  def doc_title(t, "en") do
+    case t do
+      "02" -> "DEBIT NOTE"
+      "03" -> "CREDIT NOTE"
+      "07" -> "CUSTOMS DECLARATION"
+      "09" -> "PROTOCOL UNDER ART. 117 OF THE VAT ACT"
+      "11" -> "INVOICE - CASH ACCOUNTING"
+      "12" -> "DEBIT NOTE - CASH ACCOUNTING"
+      "13" -> "CREDIT NOTE - CASH ACCOUNTING"
+      "23" -> "CREDIT NOTE UNDER ART. 126B(1) OF THE VAT ACT"
+      "29" -> "PROTOCOL UNDER ART. 126B(2) AND (7) OF THE VAT ACT"
+      t when t in ["81", "83", "84", "85"] -> "SALES REPORT"
+      "82" -> "SALES REPORT UNDER SPECIAL REGIME"
+      "proforma" -> "PROFORMA INVOICE"
+      _ -> "INVOICE"
+    end
+  end
+
+  def doc_title(t, _lang) do
     case t do
       "02" -> "ДЕБИТНО ИЗВЕСТИЕ"
       "03" -> "КРЕДИТНО ИЗВЕСТИЕ"
@@ -160,6 +180,48 @@ defmodule Botyaga.Printing do
       "82" -> "ОТЧЕТ ЗА ПРОДАЖБИ ПРИ СПЕЦИАЛЕН РЕД НА ОБЛАГАНЕ"
       "proforma" -> "ПРОФОРМА ФАКТУРА"
       _ -> "ФАКТУРА"
+    end
+  end
+
+  @countries %{
+    "BG" => {"България", "Bulgaria"},
+    "DE" => {"Германия", "Germany"},
+    "FR" => {"Франция", "France"},
+    "IT" => {"Италия", "Italy"},
+    "ES" => {"Испания", "Spain"},
+    "GR" => {"Гърция", "Greece"},
+    "RO" => {"Румъния", "Romania"},
+    "AT" => {"Австрия", "Austria"},
+    "BE" => {"Белгия", "Belgium"},
+    "NL" => {"Нидерландия", "Netherlands"},
+    "PL" => {"Полша", "Poland"},
+    "CZ" => {"Чехия", "Czechia"},
+    "HU" => {"Унгария", "Hungary"},
+    "PT" => {"Португалия", "Portugal"},
+    "SE" => {"Швеция", "Sweden"},
+    "DK" => {"Дания", "Denmark"},
+    "FI" => {"Финландия", "Finland"},
+    "IE" => {"Ирландия", "Ireland"},
+    "HR" => {"Хърватия", "Croatia"},
+    "SK" => {"Словакия", "Slovakia"},
+    "SI" => {"Словения", "Slovenia"},
+    "CY" => {"Кипър", "Cyprus"},
+    "LU" => {"Люксембург", "Luxembourg"},
+    "MT" => {"Малта", "Malta"},
+    "EE" => {"Естония", "Estonia"},
+    "LV" => {"Латвия", "Latvia"},
+    "LT" => {"Литва", "Lithuania"},
+    "GB" => {"Обединено кралство", "United Kingdom"},
+    "US" => {"САЩ", "United States"}
+  }
+
+  def country_name(code, lang \\ "bg") do
+    c = code |> String.trim() |> String.upcase()
+    c = if c == "", do: "BG", else: c
+
+    case Map.get(@countries, c) do
+      {bg, en} -> if lang == "en", do: en, else: bg
+      nil -> c
     end
   end
 

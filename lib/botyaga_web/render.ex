@@ -11,12 +11,14 @@ defmodule BotyagaWeb.Render do
     %{
       id: company.id,
       name: company.name,
+      name_en: company.name_en,
       eik: company.eik,
       vat_number: company.vat_number,
       is_vat_registered: company.is_vat_registered,
       vat_period: company.vat_period,
       currency: company.currency,
       address: company.address,
+      address_en: company.address_en,
       city: company.city,
       post_code: company.post_code,
       phone: company.phone,
@@ -202,6 +204,7 @@ defmodule BotyagaWeb.Render do
     %{
       id: product.id,
       name: product.name,
+      name_en: product.name_en,
       code: product.code,
       description: product.description,
       unit: product.unit,
